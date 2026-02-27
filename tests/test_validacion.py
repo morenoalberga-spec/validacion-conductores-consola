@@ -1,6 +1,6 @@
 import unittest
 
-from main import evaluar_conductor, interpretar_si_no
+from main import evaluar_conductor, interpretar_alcohol, interpretar_si_no
 
 
 class ValidacionConductorTests(unittest.TestCase):
@@ -34,8 +34,25 @@ class InterpretacionSiNoTests(unittest.TestCase):
         for texto in ["no", "N", "false", "falso", "nop"]:
             self.assertFalse(interpretar_si_no(texto))
 
+    def test_frase_con_si(self) -> None:
+        self.assertTrue(interpretar_si_no("claro que si"))
+
     def test_devuelve_none_si_no_entiende(self) -> None:
         self.assertIsNone(interpretar_si_no("tal vez"))
+
+
+class InterpretacionAlcoholTests(unittest.TestCase):
+    def test_alcohol_negativo(self) -> None:
+        for texto in ["negativa", "resultado negativo", "normal"]:
+            self.assertTrue(interpretar_alcohol(texto))
+
+    def test_alcohol_positivo(self) -> None:
+        for texto in ["positiva", "positivo", "ebrio"]:
+            self.assertFalse(interpretar_alcohol(texto))
+
+    def test_alcohol_admite_si_no(self) -> None:
+        self.assertTrue(interpretar_alcohol("si"))
+        self.assertFalse(interpretar_alcohol("no"))
 
 
 if __name__ == "__main__":

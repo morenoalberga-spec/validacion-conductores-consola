@@ -26,7 +26,10 @@ NEGATIVOS = {
     "false",
     "falso",
     "0",
+    "negativo",
 }
+ALCOHOL_NEGATIVO = {"negativa", "negativo", "limpia", "normal"}
+ALCOHOL_POSITIVO = {"positiva", "positivo", "alta", "ebrio"}
 
 
 @dataclass
@@ -55,27 +58,57 @@ def normalizar_texto(valor: str) -> str:
     return limpio
 
 
+def _aproximado(tokens: list[str], opciones: set[str], cutoff: float = 0.8) -> bool:
+    for token in tokens:
+        if get_close_matches(token, list(opciones), n=1, cutoff=cutoff):
+            return True
+    return False
+
+
 def interpretar_si_no(valor: str) -> bool | None:
     normalizado = normalizar_texto(valor)
     if not normalizado:
         return None
 
-    token = normalizado.split()[0]
+    tokens = normalizado.split()
+    if not tokens:
+        return None
 
-    if token in AFIRMATIVOS:
+    contiene_si = any(token in AFIRMATIVOS for token in tokens)
+    contiene_no = any(token in NEGATIVOS for token in tokens)
+
+    if contiene_si and not contiene_no:
         return True
-    if token in NEGATIVOS:
+    if contiene_no and not contiene_si:
         return False
+    if contiene_si and contiene_no:
+        return None
 
-    cercanos_si = get_close_matches(token, list(AFIRMATIVOS), n=1, cutoff=0.8)
-    if cercanos_si:
+    if _aproximado(tokens, AFIRMATIVOS):
         return True
-
-    cercanos_no = get_close_matches(token, list(NEGATIVOS), n=1, cutoff=0.8)
-    if cercanos_no:
+    if _aproximado(tokens, NEGATIVOS):
         return False
 
     return None
+
+
+def interpretar_alcohol(valor: str) -> bool | None:
+    normalizado = normalizar_texto(valor)
+    if not normalizado:
+        return None
+
+    tokens = normalizado.split()
+    if any(token in ALCOHOL_NEGATIVO for token in tokens):
+        return True
+    if any(token in ALCOHOL_POSITIVO for token in tokens):
+        return False
+
+    if _aproximado(tokens, ALCOHOL_NEGATIVO):
+        return True
+    if _aproximado(tokens, ALCOHOL_POSITIVO):
+        return False
+
+    return interpretar_si_no(valor)
 
 
 def pedir_si_no(prompt: str) -> bool:
@@ -85,6 +118,15 @@ def pedir_si_no(prompt: str) -> bool:
         if interpretado is not None:
             return interpretado
         print("No pude entender la respuesta. Escribe algo como: si/no, sí/no, yes/no, s/n.")
+
+
+def pedir_alcohol(prompt: str) -> bool:
+    while True:
+        valor = input(prompt)
+        interpretado = interpretar_alcohol(valor)
+        if interpretado is not None:
+            return interpretado
+        print("No pude entender. Usa por ejemplo: negativa/positiva o si/no.")
 
 
 def pedir_horas_sueno() -> float:
@@ -110,7 +152,7 @@ def main() -> None:
 
     print("=== Validación de Conductor ===")
     licencia_vigente = pedir_si_no("¿Licencia vigente? (si/no): ")
-    alcohol_negativo = pedir_si_no("¿Prueba de alcohol negativa? (si/no): ")
+    alcohol_negativo = pedir_alcohol("Resultado prueba de alcohol (negativa/positiva o si/no): ")
     horas_sueno = pedir_horas_sueno()
 
     evaluacion = evaluar_conductor(licencia_vigente, alcohol_negativo, horas_sueno)

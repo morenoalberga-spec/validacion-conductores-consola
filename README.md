@@ -16,6 +16,7 @@ Este proyecto valida si un conductor está **APTO** o **NO APTO** para conducir 
    - **NO APTO** en cualquier otro caso.
 3. Mostrar en pantalla el resultado final y las razones de rechazo (si aplica).
 4. Si el usuario no responde exactamente `si` o `no`, el sistema intenta entender variantes comunes (por ejemplo: `sí`, `s`, `yes`, `n`, `falso`, etc.).
+5. En la prueba de alcohol también acepta respuestas como `negativa` o `positiva`, además de equivalentes.
 
 ## Requisitos no funcionales
 
